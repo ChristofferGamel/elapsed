@@ -1,6 +1,6 @@
 # elapsed
 
-Day counter, the sibling of [deadline](https://github.com/ChristofferGamel/deadline).
+Day counter (a single static `index.html`), the sibling of [deadline](https://github.com/ChristofferGamel/deadline).
 Shows how many days have passed since a given date, and optionally
 days × a fixed amount per day.
 
