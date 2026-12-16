@@ -29,10 +29,10 @@ h1 {
 
 .row,
 .value {
-  font-size: clamp(1.5rem, 5.5vw, 32pt);
+  font-size: clamp(2rem, 8vw, 48pt);
   font-variant-numeric: tabular-nums;
   margin: 0;
-  line-height: 2.2;
+  line-height: 1.8;
 }
 
 .value {
@@ -58,7 +58,7 @@ label {
 
 .group {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: 2fr 1fr;
   gap: 0.75rem;
 }
 
@@ -117,14 +117,4 @@ code {
   word-break: break-all;
   font-family: ui-monospace, menlo, monospace;
   font-size: 0.85rem;
-}
-
-@media (max-width: 30rem) {
-  .group {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .group label:first-child {
-    grid-column: 1 / -1;
-  }
 }

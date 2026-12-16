@@ -1,23 +1,5 @@
 (() => {
   const DAY = 864e5;
-
-  // Length of each "per" period in ms (month/year use Gregorian averages).
-  const PERIODS = {
-    hour: 36e5,
-    day: DAY,
-    week: 7 * DAY,
-    month: 30.436875 * DAY,
-    year: 365.2425 * DAY,
-  };
-
-  // [element id, singular, plural, size in ms]
-  const PARTS = [
-    ['days', 'dag', 'dage', DAY],
-    ['hours', 'time', 'timer', 36e5],
-    ['minutes', 'minut', 'minutter', 6e4],
-    ['seconds', 'sekund', 'sekunder', 1e3],
-  ];
-
   const $ = (id) => document.getElementById(id);
 
   // base64url <-> UTF-8 text, so packed links survive æøå and emoji.
@@ -48,64 +30,58 @@
     return isNaN(date) ? null : date;
   }
 
+  // Whole calendar days between two dates, unaffected by DST shifts.
+  function daysBetween(from, to) {
+    const utc = (d) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    return Math.max(0, Math.round((utc(to) - utc(from)) / DAY));
+  }
+
   function showCounter(params, start) {
     const title = params.get('title') || '';
-    const rate = parseFloat(params.get('rate'));
-    const period = PERIODS[params.get('per')] || PERIODS.day;
+    const rate = parseFloat((params.get('rate') || '').replace(',', '.'));
     const unit = params.get('unit') || '';
-    const dec = Math.min(Math.max(parseInt(params.get('dec') ?? '2', 10) || 0, 0), 6);
     const fmt = new Intl.NumberFormat('da-DK', {
-      minimumFractionDigits: dec,
-      maximumFractionDigits: dec,
+      minimumFractionDigits: Number.isInteger(rate) ? 0 : 2,
+      maximumFractionDigits: 2,
     });
 
     $('title').textContent = title;
     if (title) document.title = title;
-    const valueEl = $('value');
-    valueEl.hidden = !(rate > 0);
+    $('value').hidden = !(rate > 0);
 
     function render() {
-      const elapsed = Math.max(0, Date.now() - start.getTime());
-      let rest = elapsed;
-      for (const [id, one, many, size] of PARTS) {
-        const n = Math.floor(rest / size);
-        rest -= n * size;
-        $(id).textContent = `${n} ${n === 1 ? one : many}`;
-      }
-      if (rate > 0) {
-        valueEl.textContent = fmt.format((rate * elapsed) / period) + (unit ? ` ${unit}` : '');
-      }
+      const days = daysBetween(start, new Date());
+      $('days').textContent = `${days} ${days === 1 ? 'dag' : 'dage'}`;
+      if (rate > 0) $('value').textContent = fmt.format(days * rate) + (unit ? ` ${unit}` : '');
     }
 
     render();
-    setInterval(render, 250);
+    setInterval(render, 60e3); // picks up midnight if the page is left open
     $('counter').hidden = false;
   }
 
-  function toLocalInput(date) {
-    return new Date(date.getTime() - date.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  function toDateInput(date) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
   }
 
   function showBuilder(params) {
     const form = $('form');
     const field = (name) => form.elements[name];
     const start = parseDate(params.get('since'));
-    field('since').value = toLocalInput(start || new Date());
-    for (const name of ['title', 'rate', 'per', 'unit']) {
+    field('since').value = toDateInput(start || new Date());
+    for (const name of ['title', 'rate', 'unit']) {
       if (params.get(name)) field(name).value = params.get(name);
     }
 
     form.addEventListener('submit', (event) => {
       event.preventDefault();
       const out = new URLSearchParams();
-      for (const name of ['since', 'title', 'rate', 'per', 'unit']) {
+      for (const name of ['since', 'title', 'rate', 'unit']) {
         const value = field(name).value.trim();
         if (value) out.set(name, value);
       }
-      if (!out.get('rate')) {
-        out.delete('per');
-        out.delete('unit');
-      }
+      if (!out.get('rate')) out.delete('unit');
       const query = field('pack').checked ? 'q=' + pack(out.toString()) : out.toString();
       const url = `${location.origin}${location.pathname}?${query}`;
       $('link').href = url;
