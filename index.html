@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='18' r='11' fill='none' stroke='%23ccc' stroke-width='3'/%3E%3Cpath d='M16 18v-6M12 3h8' stroke='%23ccc' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Elapsed</title>
+</head>
+<body>
+  <main id="counter" hidden>
+    <h1 id="title"></h1>
+    <p class="row" id="days"></p>
+    <p class="row" id="hours"></p>
+    <p class="row" id="minutes"></p>
+    <p class="row" id="seconds"></p>
+    <p class="value" id="value" hidden></p>
+  </main>
+
+  <main id="builder" hidden>
+    <h1>Nyt link</h1>
+    <form id="form">
+      <label>Fra
+        <input type="datetime-local" name="since" required>
+      </label>
+      <label>Titel
+        <input type="text" name="title" placeholder="Dage siden ...">
+      </label>
+      <div class="group">
+        <label>Værdi
+          <input type="number" name="rate" step="any" min="0" placeholder="valgfri">
+        </label>
+        <label>pr.
+          <select name="per">
+            <option value="hour">time</option>
+            <option value="day" selected>dag</option>
+            <option value="week">uge</option>
+            <option value="month">måned</option>
+            <option value="year">år</option>
+          </select>
+        </label>
+        <label>Enhed
+          <input type="text" name="unit" placeholder="kr.">
+        </label>
+      </div>
+      <label class="check">
+        <input type="checkbox" name="pack" checked> Pak parametre ind i ét <code>q</code>
+      </label>
+      <button type="submit">Lav link</button>
+    </form>
+    <div id="result" hidden>
+      <a id="link" href="#"></a>
+      <button type="button" id="copy">Kopiér</button>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
